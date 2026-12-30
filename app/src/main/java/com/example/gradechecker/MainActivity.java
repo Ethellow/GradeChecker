@@ -12,11 +12,18 @@ import androidx.appcompat.app.AlertDialog;
 import android.os.Handler;
 import android.os.Looper;
 import android.content.Intent;
+import java.util.ArrayList;
+import android.widget.LinearLayout;
+import android.util.TypedValue;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "GradeChecker";
+    private static final String KEY_GRADE = "grade";
+    private static final String KEY_HISTORY = "history";
     private EditText etMark;
     private TextView tvGrade;
+    private ArrayList<String> history = new ArrayList<>();
+    private LinearLayout historyBox;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -25,6 +32,17 @@ public class MainActivity extends AppCompatActivity {
 
         etMark = findViewById(R.id.etMark);
         tvGrade = findViewById(R.id.tvGrade);
+        historyBox = findViewById(R.id.historyBox);
+        if (savedInstanceState != null) {
+            tvGrade.setText(
+                    savedInstanceState.getString(KEY_GRADE, ""));
+            ArrayList<String> saved =
+                    savedInstanceState.getStringArrayList(KEY_HISTORY);
+            if (saved != null) {
+                history = saved;
+                for (String line : history) addHistoryRow(line);
+            }
+        }
         Button btnCheck = findViewById(R.id.btnCheck);
 
         btnCheck.setOnClickListener(v -> {
@@ -47,6 +65,9 @@ public class MainActivity extends AppCompatActivity {
                         ResultActivity.class);
                 intent.putExtra(ResultActivity.EXTRA_MARK, mark);
                 intent.putExtra(ResultActivity.EXTRA_GRADE, grade);
+                String line = mark + " -> " + grade;
+                history.add(line);
+                addHistoryRow(line);
                 startActivity(intent);
             }, 1500);
         });
@@ -73,7 +94,26 @@ public class MainActivity extends AppCompatActivity {
             super.onStop();    Log.d(TAG, "Main onStop"); }
         @Override protected void onDestroy() {
             super.onDestroy(); Log.d(TAG, "Main onDestroy"); }
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putString(KEY_GRADE,
+                tvGrade.getText().toString());
+        outState.putStringArrayList(KEY_HISTORY, history);
+    }
+    private void addHistoryRow(String line) {
+        TextView tv = new TextView(this);
+        tv.setText(line);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        tv.setPadding(0, dp(4), 0, dp(4));
+        historyBox.addView(tv, 0);
+    }
 
+    private int dp(int v) {
+        return Math.round(TypedValue.applyDimension(
+                TypedValue.COMPLEX_UNIT_DIP, v,
+                getResources().getDisplayMetrics()));
+    }
     private String toGrade(int mark) {
         if (mark >= 80) return "A";
         else if (mark >= 65) return "B";
