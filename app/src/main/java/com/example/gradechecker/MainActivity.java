@@ -11,6 +11,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import androidx.appcompat.app.AlertDialog;
 import android.os.Handler;
 import android.os.Looper;
+import android.content.Intent;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "GradeChecker";
@@ -40,7 +41,13 @@ public class MainActivity extends AppCompatActivity {
 
             new Handler(Looper.getMainLooper()).postDelayed(() -> {
                 wait.dismiss();
-                tvGrade.setText("Grade: " + toGrade(mark));
+                String grade = toGrade(mark);
+                tvGrade.setText("Grade: " + grade);
+                Intent intent = new Intent(MainActivity.this,
+                        ResultActivity.class);
+                intent.putExtra(ResultActivity.EXTRA_MARK, mark);
+                intent.putExtra(ResultActivity.EXTRA_GRADE, grade);
+                startActivity(intent);
             }, 1500);
         });
         Button btnClear = findViewById(R.id.btnClear);
